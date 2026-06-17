@@ -33,20 +33,21 @@ fi
 
 cat <<EOF
 
-Ready.
+Ready. IMPORTANT: run the commands from inside the repo dir (the cd is included).
 
 A) Type a vibe — generate the soundtrack AND video in one shot (no upload):
 
-  COSMIC_EGL=1 python -m src.pipeline \\
+  cd $WORK/cosmic-sbs && COSMIC_EGL=1 python -m src.pipeline \\
       --generate "slow cosmic ambient drone, deep space, evolving pads, no drums" \\
       --seconds 30 \\
       --out $WORK/out/cosmic_sbs.mp4 \\
       --eye-w 1920 --eye-h 1080 --fps 30
   # nicer audio: add  --music-model facebook/musicgen-medium
+  # fast first test: --seconds 15 --eye-w 960 --eye-h 540
 
 B) Bring your own track — drop it at $WORK/track.mp3, then:
 
-  COSMIC_EGL=1 python -m src.pipeline \\
+  cd $WORK/cosmic-sbs && COSMIC_EGL=1 python -m src.pipeline \\
       --audio $WORK/track.mp3 \\
       --out $WORK/out/cosmic_sbs.mp4 \\
       --eye-w 1920 --eye-h 1080 --fps 30 --seconds 30
