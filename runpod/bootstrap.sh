@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Provision a fresh RunPod GPU Pod WITHOUT a custom Docker image.
+# Launch any CUDA/PyTorch pod (e.g. "RunPod PyTorch 2.x"), open its web
+# terminal or SSH in, then run this. Override REPO with your fork's URL.
+#
+#   REPO=https://github.com/<you>/cosmic-sbs.git bash bootstrap.sh
+# or one-shot:
+#   bash <(curl -fsSL https://raw.githubusercontent.com/pane-ops/cosmic-sbs/main/runpod/bootstrap.sh)
+set -euo pipefail
+
+REPO="${REPO:-https://github.com/pane-ops/cosmic-sbs.git}"
+WORK="${WORK:-/workspace}"
+
+export DEBIAN_FRONTEND=noninteractive
+echo ">> installing system deps (ffmpeg + headless EGL GL)…"
+apt-get update -qq
+apt-get install -y -qq ffmpeg libegl1 libgl1 libgles2 libglvnd0 git >/dev/null
+
+cd "$WORK"
+if [ ! -d cosmic-sbs ]; then
+  echo ">> cloning $REPO"
+  git clone "$REPO"
+fi
+cd cosmic-sbs
+echo ">> pip install"
+pip install -q -r requirements.txt
+
+cat <<EOF
+
+Ready. Drop a soundtrack at $WORK/track.mp3, then render:
+
+  COSMIC_EGL=1 python -m src.pipeline \\
+      --audio $WORK/track.mp3 \\
+      --out $WORK/out/cosmic_sbs.mp4 \\
+      --eye-w 1920 --eye-h 1080 --fps 30 --seconds 30
+
+Then download $WORK/out/cosmic_sbs.mp4, play on the Lumas, toggle 3D/SBS mode.
+EOF

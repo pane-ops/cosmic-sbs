@@ -1,0 +1,66 @@
+# cosmic-sbs
+
+Procedurally generates **3D side-by-side (SBS) cosmic music videos** for XR
+glasses (built for Viture Luma Ultra) on a RunPod GPU. A raymarched nebula +
+starfield is rendered from **two offset eye-cameras**, so the depth is
+geometrically real — no AI depth estimation, no inpainting artifacts. Camera
+flight, cloud density, color, and beat flashes are all driven by the soundtrack.
+
+```
+soundtrack ──► librosa beat/band analysis ──► per-frame envelopes
+                                                     │
+shaders/cosmic.frag  ──► render LEFT eye  + RIGHT eye  (parallax = real geometry)
+                                                     │
+                              hstack ──► ffmpeg ──► full-SBS .mp4 (+ audio)
+                                                     │
+                                   play on the Lumas, toggle 3D / SBS mode
+```
+
+## Why true-stereo (not 2D→3D)
+Each frame is rendered twice; the only difference between eyes is a sideways
+camera shift (`u_ipd`) plus a convergence shift that sets the zero-parallax
+plane. Because the scene is real 3D, near dust pops out and distant stars recede
+correctly. See the comment block at the top of `shaders/cosmic.frag`.
+
+## Run on RunPod
+
+### Option A — single Pod (simplest)
+1. Build & push the image: `docker build -t <you>/cosmic-sbs . && docker push ...`
+2. Launch a GPU Pod (a 4090 is plenty; A100 for 4K) from that image, attach a
+   volume, drop a track at `/workspace/track.mp3`.
+3. `bash runpod/run_pod.sh /workspace/track.mp3 /workspace/out/cosmic_sbs.mp4`
+
+### Option B — Serverless fan-out (long videos, fastest)
+Deploy `runpod/handler.py` as a Serverless endpoint with a **Network Volume**
+attached. Submit N jobs, each rendering a frame slice (`frame_start`/`frame_end`)
+to the shared `out_prefix`; then run one CPU mux job (`src/sbs.py`) over all the
+frames. Linear speedup across workers.
+
+## Run locally (preview, no GPU cloud)
+On macOS/Linux desktop it falls back to native GL so you can preview short clips:
+```bash
+pip install -r requirements.txt   # ffmpeg must be on PATH for the mux step
+python -m src.pipeline --audio track.mp3 --out out/preview.mp4 \
+    --eye-w 960 --eye-h 540 --fps 24 --seconds 10
+```
+
+## Generate the soundtrack too (optional)
+`src/music.py` wraps Stable Audio Open. Add `stable-audio-tools torch torchaudio`
+to the image, then:
+```bash
+python -m src.pipeline --generate "slow cosmic ambient drone, deep space, pads" \
+    --seconds 45 --out out/cosmic_sbs.mp4
+```
+
+## Viture playback notes
+- Output is **full-SBS** (frame = `[left | right]`, double width). Copy to the
+  glasses' host and play; switch the Lumas to **3D / SBS mode**.
+- If your player expects a 16:9 file, render with `--half` for half-SBS.
+- Tuning depth: increase `--ipd` for a stronger pop-out (too high = eye strain);
+  `--convergence` slides the zero-parallax plane (what sits "on the screen").
+  Start at `--ipd 0.065 --convergence 0.9` and adjust to taste on-device.
+
+## Tuning the look
+Edit `shaders/cosmic.frag`: `density()` (cloud shape/threshold), `palette()`
+(color), `stars()` (star density/twinkle), `STEPS`/`stepSize` (quality vs speed).
+Audio reactivity lives in the `u_bass/u_mid/u_treble/u_pulse/u_energy` uses.

@@ -1,0 +1,10 @@
+out/
+frames/
+*.mp4
+*.wav
+*.mp3
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+out_preview.png
