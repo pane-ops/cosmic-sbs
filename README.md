@@ -44,13 +44,21 @@ python -m src.pipeline --audio track.mp3 --out out/preview.mp4 \
     --eye-w 960 --eye-h 540 --fps 24 --seconds 10
 ```
 
-## Generate the soundtrack too (optional)
-`src/music.py` wraps Stable Audio Open. Add `stable-audio-tools torch torchaudio`
-to the image, then:
+## Generate the soundtrack too (no upload needed)
+`src/music.py` synthesizes a track from a text prompt, then the same pipeline
+turns it into the video. Default backend is **MusicGen** (public weights, no
+Hugging Face token):
 ```bash
-python -m src.pipeline --generate "slow cosmic ambient drone, deep space, pads" \
-    --seconds 45 --out out/cosmic_sbs.mp4
+python -m src.pipeline \
+    --generate "slow cosmic ambient drone, deep space, evolving pads, no drums" \
+    --seconds 30 --out out/cosmic_sbs.mp4
+# higher quality: --music-model facebook/musicgen-medium  (or -large)
 ```
+First run downloads the MusicGen weights (~1–3 min), then they're cached.
+
+**Optional Stable Audio Open backend** (nicer ambient, but weights are *gated*):
+accept the license on Hugging Face, `export HF_TOKEN=...`, `pip install
+stable-audio-tools torchaudio`, then add `--music-backend stable_audio`.
 
 ## Viture playback notes
 - Output is **full-SBS** (frame = `[left | right]`, double width). Copy to the

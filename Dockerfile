@@ -16,8 +16,9 @@ ENV COSMIC_EGL=1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip3 install --no-cache-dir -r requirements.txt
-# uncomment if you want in-image music generation:
-# RUN pip3 install --no-cache-dir stable-audio-tools torch torchaudio
+# soundtrack generation (--generate). MusicGen default needs transformers+torch;
+# stable_audio backend additionally needs: stable-audio-tools torchaudio (+ HF_TOKEN).
+RUN pip3 install --no-cache-dir transformers torch
 
 COPY . .
 

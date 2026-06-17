@@ -24,10 +24,27 @@ fi
 cd cosmic-sbs
 echo ">> pip install"
 pip install -q -r requirements.txt
+# MusicGen soundtrack generator (public weights, no token). torch is already
+# on the pod image. Set GEN=0 to skip if you'll only bring your own audio.
+if [ "${GEN:-1}" = "1" ]; then
+  echo ">> installing MusicGen deps (transformers)…"
+  pip install -q transformers
+fi
 
 cat <<EOF
 
-Ready. Drop a soundtrack at $WORK/track.mp3, then render:
+Ready.
+
+A) Type a vibe — generate the soundtrack AND video in one shot (no upload):
+
+  COSMIC_EGL=1 python -m src.pipeline \\
+      --generate "slow cosmic ambient drone, deep space, evolving pads, no drums" \\
+      --seconds 30 \\
+      --out $WORK/out/cosmic_sbs.mp4 \\
+      --eye-w 1920 --eye-h 1080 --fps 30
+  # nicer audio: add  --music-model facebook/musicgen-medium
+
+B) Bring your own track — drop it at $WORK/track.mp3, then:
 
   COSMIC_EGL=1 python -m src.pipeline \\
       --audio $WORK/track.mp3 \\
@@ -35,4 +52,5 @@ Ready. Drop a soundtrack at $WORK/track.mp3, then render:
       --eye-w 1920 --eye-h 1080 --fps 30 --seconds 30
 
 Then download $WORK/out/cosmic_sbs.mp4, play on the Lumas, toggle 3D/SBS mode.
+First run of (A) downloads the MusicGen weights (~1-3 min); after that it's cached.
 EOF

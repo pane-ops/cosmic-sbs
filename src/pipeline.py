@@ -12,20 +12,23 @@ from __future__ import annotations
 import argparse
 import tempfile
 from pathlib import Path
-from PIL import Image
-from tqdm import tqdm
-
-from src import audio as audio_mod
-from src import sbs as sbs_mod
-from src.render import StereoRenderer
 
 
 def run(args):
+    # heavy deps imported lazily so `--help` / arg parsing work on a bare machine
+    from PIL import Image
+    from tqdm import tqdm
+    from src import audio as audio_mod
+    from src import sbs as sbs_mod
+    from src.render import StereoRenderer
+
     audio_path = args.audio
     if not audio_path and args.generate:
         from src import music
         audio_path = music.generate(args.generate, seconds=args.seconds,
-                                     out_path=str(Path(args.out).with_suffix(".wav")))
+                                     out_path=str(Path(args.out).with_suffix(".wav")),
+                                     backend=args.music_backend,
+                                     model=args.music_model)
 
     if not audio_path:
         raise SystemExit("Provide --audio PATH or --generate \"prompt\".")
@@ -69,6 +72,10 @@ def build_parser():
     p = argparse.ArgumentParser(description="Cosmic 3D-SBS music video generator")
     p.add_argument("--audio", help="path to soundtrack (mp3/wav/flac)")
     p.add_argument("--generate", help="text prompt to synthesize a track instead")
+    p.add_argument("--music-backend", choices=["musicgen", "stable_audio"],
+                   default="musicgen", help="soundtrack generator backend")
+    p.add_argument("--music-model", default=None,
+                   help="musicgen model id, e.g. facebook/musicgen-medium")
     p.add_argument("--seconds", type=float, default=None, help="cap duration")
     p.add_argument("--out", default="out/cosmic_sbs.mp4")
     p.add_argument("--eye-w", type=int, default=1920)
