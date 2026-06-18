@@ -52,6 +52,15 @@ B) Bring your own track — drop it at $WORK/track.mp3, then:
       --out $WORK/out/cosmic_sbs.mp4 \\
       --eye-w 1920 --eye-h 1080 --fps 30 --seconds 30
 
-Then download $WORK/out/cosmic_sbs.mp4, play on the Lumas, toggle 3D/SBS mode.
+C) WHOLE ALBUM -> sci-fi journey (planets, black holes, wormholes, alien cities,
+   asteroid fields, nebulae — a different scene per track/segment, crossfaded):
+
+  mkdir -p $WORK/album   # then upload your track files (mp3/wav/flac) into it
+  cd $WORK/cosmic-sbs && COSMIC_EGL=1 python -m src.album \\
+      --album $WORK/album \\
+      --out $WORK/out/album_sbs.mp4 \\
+      --eye-w 1920 --eye-h 1080 --fps 30 --segment 60
+
+Then download the mp4 from $WORK/out, play on the Lumas, toggle 3D/SBS mode.
 First run of (A) downloads the MusicGen weights (~1-3 min); after that it's cached.
 EOF

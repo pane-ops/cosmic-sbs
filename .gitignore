@@ -8,3 +8,5 @@ __pycache__/
 .DS_Store
 .venv/
 out_preview.png
+out_scenes.png
+out_*.png

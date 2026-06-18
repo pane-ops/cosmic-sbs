@@ -1,10 +1,24 @@
 # cosmic-sbs
 
-Procedurally generates **3D side-by-side (SBS) cosmic music videos** for XR
-glasses (built for Viture Luma Ultra) on a RunPod GPU. A raymarched nebula +
-starfield is rendered from **two offset eye-cameras**, so the depth is
-geometrically real — no AI depth estimation, no inpainting artifacts. Camera
-flight, cloud density, color, and beat flashes are all driven by the soundtrack.
+Procedurally generates **3D side-by-side (SBS) sci-fi music videos** for XR
+glasses (built for Viture Luma Ultra) on a RunPod GPU. A library of raymarched
+scenes is rendered from **two offset eye-cameras**, so the depth is
+geometrically real — no AI depth estimation, no inpainting artifacts. Feed it a
+single track or a whole **album** and it schedules a different scene per
+track/segment with crossfades, all driven by the soundtrack's beats and bands.
+
+**Scene library** (`shaders/scenes/`): `nebula`, `blackhole` (gravitationally
+lensed accretion disk), `wormhole`, `planet` (atmosphere, rings, night-side city
+lights), `asteroids`, `megastructure` (alien Tron-grid city). Add your own by
+dropping a `*.frag` in that folder — it auto-registers.
+
+### Whole album
+```bash
+# put your tracks in a folder, then:
+python -m src.album --album /workspace/album --out /workspace/out/album_sbs.mp4 \
+    --eye-w 1920 --eye-h 1080 --fps 30 --segment 60
+# --segment = seconds per scene; --scenes nebula,blackhole,planet to restrict
+```
 
 ```
 soundtrack ──► librosa beat/band analysis ──► per-frame envelopes
